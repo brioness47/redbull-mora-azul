@@ -1,0 +1,8 @@
+node_modules
+.next
+.env*
+*.tsbuildinfo
+insforge.toml
+AGENTS.md
+.claude
+.agents

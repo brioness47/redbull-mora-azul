@@ -1,0 +1,27 @@
+
+# InsForge & AI agent skills
+.insforge
+.agent
+.agents
+.augment
+.claude
+.cline
+.github/copilot*
+.kilocode
+.qoder
+.qwen
+.roo
+.trae
+.windsurf
+
+# Local
+node_modules
+dist
+.env
+.env.*
+
+# v2 (Next.js)
+.next
+v2/.insforge
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel · Mora azul</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%234B2C7B'/%3E%3Cpath d='M8 23V14M14 23V9M20 23v-6M26 23V12' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@75,700;75,800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/admin.css" />
+</head>
+<body>
+  <header class="barra">
+    <div class="barra-in">
+      <div class="marca">
+        <span class="marca-etq">Panel del experimento</span>
+        <strong>Red Bull sabor mora azul</strong>
+      </div>
+      <div class="sesion" id="sesion" hidden>
+        <span id="sesion-correo"></span>
+        <button type="button" class="btn-claro" id="salir">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cargando -->
+  <section class="vista centro" id="v-cargando">
+    <p class="tenue">Cargando…</p>
+  </section>
+
+  <!-- Login -->
+  <section class="vista centro" id="v-login" hidden>
+    <form class="caja" id="f-correo" novalidate>
+      <p class="etq">Acceso restringido</p>
+      <h1>Entrar al panel</h1>
+      <p class="tenue">Escribe tu correo. Si tienes permiso, te llegará un código de 6 dígitos.</p>
+      <label class="campo">
+        <span>Correo</span>
+        <input type="email" name="correo" autocomplete="email" required />
+      </label>
+      <p class="msg-error" role="alert" hidden></p>
+      <button class="btn" type="submit">Enviarme el código</button>
+    </form>
+
+    <form class="caja" id="f-codigo" novalidate hidden>
+      <p class="etq">Revisa tu correo</p>
+      <h1>Escribe el código</h1>
+      <p class="tenue">Lo enviamos a <b id="codigo-correo"></b>. Vence en 5 minutos (revisa también spam).</p>
+      <label class="campo">
+        <span>Código de 6 dígitos</span>
+        <input type="text" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required class="codigo" />
+      </label>
+      <p class="msg-error" role="alert" hidden></p>
+      <button class="btn" type="submit">Entrar</button>
+      <button class="btn-texto" type="button" id="otro-correo">Usar otro correo</button>
+    </form>
+  </section>
+
+  <!-- Sin permiso -->
+  <section class="vista centro" id="v-sin-permiso" hidden>
+    <div class="caja">
+      <p class="etq">Sin acceso</p>
+      <h1>Tu correo no tiene permiso</h1>
+      <p class="tenue">Entraste como <b id="sin-permiso-correo"></b>, pero ese correo no está en la lista de administradores. Pide a alguien del equipo que te agregue en la sección <i>Accesos</i> del panel.</p>
+      <button class="btn" type="button" id="salir-2">Salir</button>
+    </div>
+  </section>
+
+  <!-- Panel -->
+  <main class="vista panel" id="v-panel" hidden>
+    <div class="filtros">
+      <label class="filtro">
+        <span>Canal</span>
+        <select id="f-canal"></select>
+      </label>
+      <label class="filtro">
+        <span>Versión de la página</span>
+        <select id="f-version"></select>
+      </label>
+      <label class="filtro check">
+        <input type="checkbox" id="f-pruebas" />
+        <span>Incluir pruebas</span>
+      </label>
+      <span class="actualizado tenue" id="actualizado"></span>
+      <div class="acciones">
+        <button type="button" class="btn-sec" id="recargar">Actualizar</button>
+        <button type="button" class="btn" id="excel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg>
+          Descargar Excel
+        </button>
+      </div>
+    </div>
+    <p class="msg-error" id="error-panel" role="alert" hidden></p>
+
+    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+    <section class="meta" id="meta"></section>
+
+    <section class="rejilla">
+      <article class="tarjeta">
+        <h2>Embudo</h2>
+        <p class="sub">Personas en cada paso</p>
+        <div class="lienzo" style="height:170px"><canvas id="g-embudo" role="img" aria-label="Embudo de visitas, respuestas y registros"></canvas></div>
+      </article>
+      <article class="tarjeta">
+        <h2>Tasa de registro por canal</h2>
+        <p class="sub">Registros ÷ visitas de cada QR</p>
+        <div class="lienzo" style="height:230px"><canvas id="g-canal" role="img" aria-label="Tasa de registro por canal"></canvas></div>
+      </article>
+      <article class="tarjeta ancha">
+        <h2>Actividad por día</h2>
+        <p class="sub">Visitas, respuestas y registros nuevos cada día</p>
+        <div class="leyenda" id="leyenda-dia"></div>
+        <div class="lienzo" style="height:240px"><canvas id="g-dia" role="img" aria-label="Actividad por día"></canvas></div>
+      </article>
+      <article class="tarjeta ancha">
+        <h2>Resultados por versión de la página</h2>
+        <p class="sub">De dónde vino cada persona · v1: moraazul.insforge.site (landing original) · v2: moraazul-v2.insforge.site (landing 3D)</p>
+        <div class="dos-col">
+          <div class="lienzo" style="height:150px"><canvas id="g-version" role="img" aria-label="Tasa de registro por versión de la página"></canvas></div>
+          <div class="tabla-scroll"><table class="tabla" id="t-version"></table></div>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <h2>¿Qué tanto se les antoja?</h2>
+        <p class="sub">Respuestas por nivel de interés (1 = nada, 5 = muchísimo)</p>
+        <div class="lienzo" style="height:220px"><canvas id="g-interes" role="img" aria-label="Distribución de interés"></canvas></div>
+      </article>
+      <article class="tarjeta">
+        <h2>¿Lo comprarían?</h2>
+        <p class="sub">% de respuestas</p>
+        <div class="lienzo" style="height:170px"><canvas id="g-compraria" role="img" aria-label="Intención de compra"></canvas></div>
+      </article>
+      <article class="tarjeta">
+        <h2>¿Qué esperan del producto?</h2>
+        <p class="sub">% de respuestas que eligió cada opción (podían elegir varias)</p>
+        <div class="lienzo" style="height:250px"><canvas id="g-expectativas" role="img" aria-label="Expectativas"></canvas></div>
+      </article>
+      <article class="tarjeta">
+        <h2>¿Dónde lo comprarían?</h2>
+        <p class="sub">% de respuestas que eligió cada lugar (podían elegir varios)</p>
+        <div class="lienzo" style="height:250px"><canvas id="g-lugares" role="img" aria-label="Lugares de compra"></canvas></div>
+      </article>
+      <article class="tarjeta">
+        <h2>Temporada preferida</h2>
+        <p class="sub">Respuestas que eligieron una temporada</p>
+        <div class="lienzo" style="height:220px"><canvas id="g-temporada" role="img" aria-label="Temporada preferida"></canvas></div>
+      </article>
+      <article class="tarjeta">
+        <h2>Resultados por canal</h2>
+        <p class="sub">Tabla de respaldo de las gráficas</p>
+        <div class="tabla-scroll"><table class="tabla" id="t-canal"></table></div>
+      </article>
+    </section>
+
+    <section class="tarjeta">
+      <div class="tit-fila">
+        <div>
+          <h2>Registros</h2>
+          <p class="sub" id="registros-sub"></p>
+        </div>
+        <input type="search" id="buscar" placeholder="Buscar nombre, correo o ciudad" aria-label="Buscar registros" />
+      </div>
+      <div class="tabla-scroll alta"><table class="tabla" id="t-registros"></table></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Comentarios libres</h2>
+      <p class="sub">Lo que escribieron en "¿Algo más que quieras decirnos?"</p>
+      <div class="tabla-scroll alta"><table class="tabla" id="t-comentarios"></table></div>
+    </section>
+
+    <section class="tarjeta" id="accesos">
+      <h2>Accesos</h2>
+      <p class="sub">Correos que pueden entrar a este panel. Entran con un código que les llega a su correo.</p>
+      <ul class="admins" id="l-admins"></ul>
+      <form class="agregar" id="f-admin" novalidate>
+        <input type="email" name="correo" placeholder="correo@ejemplo.com" aria-label="Correo a agregar" required />
+        <button class="btn-sec" type="submit">Dar acceso</button>
+      </form>
+      <p class="msg-error" id="error-admin" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

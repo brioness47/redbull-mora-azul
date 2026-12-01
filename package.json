@@ -1,0 +1,20 @@
+{
+  "name": "mora-azul-landing",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@insforge/sdk": "^1.5.2",
+    "chart.js": "^4.6.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4",
+    "vite": "^6.4.6"
+  }
+}

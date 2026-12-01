@@ -1,0 +1,10 @@
+node_modules
+dist
+migrations
+CLAUDE.md
+AGENTS.md
+insforge.toml
+qr
+.claude
+v2
+herramientas
